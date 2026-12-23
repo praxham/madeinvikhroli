@@ -23,6 +23,19 @@ const ArtifactDetailedCard = ({
 
   const triggerMivPay = useCallback(async () => {
     setIsPaymentLinkLoading(true);
+    const tab = window.open("", "_blank");
+    if (!tab) {
+      alert("Please allow popups to continue to payment.");
+      return;
+    }
+    tab.opener = null;
+    tab.document.write(`
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Payment</title>
+        <p style="font-family: sans-serif; text-align: center; margin-top: 32px; font-weight: 600; color: #808080;">
+          Loading payment link, please wait...
+        </p>
+      `);
     try {
       const contactType = artifact.artist.whatsapp_number
         ? "whatsapp"
@@ -53,7 +66,7 @@ const ArtifactDetailedCard = ({
       const result = await mivPayResponse.json();
       const link = result.data.link;
       if (result.success && link) {
-        window.open(link, "_blank");
+        tab.location.href = link;
       }
     } catch (error) {
       console.error("Failed to create miv-pay payment link", error);
